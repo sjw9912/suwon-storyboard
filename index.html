@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>김창영 수원 대본 전문 — 스토리보드 & 루프 통합본</title>
+<style>
+  :root{
+    --surface:#fcfcfb; --page:#f9f9f7;
+    --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
+    --grid:#e1e0d9; --baseline:#c3c2b7; --ring:rgba(11,11,11,.10);
+    --c-video:#1baf7a;  /* AI영상 */
+    --c-dir:#4a3aa7;    /* 연출 요소 */
+    --c-song:#2a78d6;   /* 곡목 */
+    --c-bg:#eda100;     /* AI배경(부담 낮음) */
+    --warn:#d03b3b;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--page); color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif;
+    line-height:1.6; padding:32px 16px 80px;}
+  .wrap{max-width:980px; margin:0 auto;}
+  h1{font-size:24px; font-weight:800; letter-spacing:-.3px;}
+  .sub{color:var(--ink2); font-size:13px; margin-top:6px;}
+  .src{color:var(--muted); font-size:12px; margin-top:6px;}
+
+  .legend{display:flex; flex-wrap:wrap; gap:8px; margin:16px 0 4px;}
+  .chip{display:inline-flex; align-items:center; gap:7px; font-size:12px; font-weight:600;
+    background:var(--surface); border:1px solid var(--ring); border-radius:20px; padding:4px 12px;}
+  .dot{width:10px; height:10px; border-radius:3px; flex:none;}
+  .legend-note{color:var(--muted); font-size:12px; margin-bottom:14px;}
+
+  .tiles{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin:12px 0 24px;}
+  .tile{background:var(--surface); border:1px solid var(--ring); border-radius:12px; padding:12px 14px;}
+  .tile .lab{font-size:11.5px; color:var(--ink2); font-weight:600;}
+  .tile .val{font-size:24px; font-weight:800; letter-spacing:-.5px;}
+  .tile .det{font-size:11px; color:var(--muted);}
+
+  .songlist{background:var(--surface); border:1px solid var(--ring); border-radius:12px; padding:16px 20px; margin-bottom:26px;}
+  .songlist h3{font-size:14px; font-weight:800; margin-bottom:4px;}
+  .songlist .desc{font-size:12px; color:var(--muted); margin-bottom:10px;}
+  .songrow{display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:12.5px; padding:5px 0; border-top:1px solid var(--grid);}
+  .songrow:first-of-type{border-top:none;}
+  .songrow .n{font-weight:800; min-width:36px;}
+  .songrow .c{color:var(--muted); font-size:11.5px;}
+  .songrow .sp{flex:1;}
+  .songlist .note{font-size:11.5px; color:var(--warn); margin-top:10px; font-weight:600;}
+
+  .scene{background:var(--surface); border:1px solid var(--ring); border-radius:14px; margin-bottom:22px; overflow:hidden;}
+  .s-head{padding:13px 20px; background:var(--ink); color:#fff; display:flex; flex-wrap:wrap; align-items:baseline; gap:10px;}
+  .s-head .no{font-size:12px; font-weight:800; background:rgba(255,255,255,.18); border-radius:6px; padding:2px 9px;}
+  .s-head .t{font-size:15px; font-weight:800;}
+  .s-head .fixinfo{font-size:11.5px; color:#c3c2b7; margin-left:auto;}
+
+  .anno{display:grid; grid-template-columns:1fr; gap:0; border-bottom:1px solid var(--grid);}
+  .a-row{display:grid; grid-template-columns:118px 1fr; border-bottom:1px solid var(--grid); font-size:12.5px;}
+  .a-row:last-child{border-bottom:none;}
+  .a-key{padding:8px 12px; font-weight:800; font-size:11.5px; display:flex; align-items:flex-start; gap:6px; color:var(--ink);}
+  .a-key .dot{margin-top:4px;}
+  .a-val{padding:8px 14px 8px 0; color:var(--ink2);}
+  .a-val b{color:var(--ink);}
+  .lv{display:inline-block; font-size:10.5px; font-weight:800; border-radius:4px; padding:1px 7px; margin-left:6px; vertical-align:1px;}
+  .lv.max{background:#fdf1f1; color:var(--warn); border:1px solid #f2c4c4;}
+  .lv.high{background:#fef7e8; color:#a06f00; border:1px solid #f0debb;}
+  .lv.mid{background:#eef4fc; color:#1c5cab; border:1px solid #cfe0f5;}
+  .lv.low{background:#eefaf4; color:#0d7a54; border:1px solid #c5ead9;}
+  .warnflag{color:var(--warn); font-weight:700;}
+
+  .music{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;}
+  .play{display:inline-flex; align-items:center; gap:5px; cursor:pointer; font-size:11.5px; font-weight:700;
+    color:#fff; background:var(--ink); border:none; border-radius:6px; padding:4px 11px;}
+  .play.alt{background:var(--surface); color:var(--ink); border:1.5px solid var(--ink);}
+  .play:hover{opacity:.82;}
+  .player{margin:0 20px; display:none;}
+  .player.open{display:block; padding:10px 0;}
+  .player iframe{width:100%; max-width:540px; aspect-ratio:16/9; border:0; border-radius:10px; display:block;}
+  .player .close{margin-top:6px; font-size:11.5px; color:var(--muted); cursor:pointer; background:none; border:none; text-decoration:underline;}
+
+  .script{padding:14px 22px 18px;}
+  .script .cap{font-size:11px; font-weight:800; color:var(--muted); letter-spacing:.6px; margin-bottom:8px;}
+  .dir{color:var(--ink2); font-size:13px; font-style:italic; margin:7px 0; padding-left:12px; border-left:3px solid var(--grid);}
+  .line{font-size:13.5px; margin:6px 0;}
+  .line b{display:inline-block; min-width:52px; color:var(--ink);}
+  .mnote{font-size:12.5px; color:#a06f00; background:#fef7e8; border:1px dashed #f0debb; border-radius:6px; padding:4px 10px; margin:7px 0;}
+  .numli{margin:5px 0 5px 20px; font-size:13.5px;}
+
+  footer{margin-top:40px; color:var(--muted); font-size:11.5px; border-top:1px solid var(--grid); padding-top:12px;}
+
+  /* Kling 영상 프롬프트 — 상단 제작 가이드 */
+  .kguide{background:var(--surface); border:1px solid var(--ring); border-left:3px solid var(--c-video); border-radius:12px; padding:15px 20px; margin-bottom:26px;}
+  .kguide h3{font-size:14px; font-weight:800; margin-bottom:8px;}
+  .kguide .g{font-size:12.5px; line-height:1.75; color:var(--ink2);}
+  .kguide .g b{color:var(--ink);}
+  /* Kling 영상 프롬프트 — 장면 내 삽입 박스 */
+  .klingbox{margin:0 20px 16px; background:#faf9f6; border:1px solid var(--ring); border-left:3px solid var(--c-video); border-radius:10px; padding:12px 14px;}
+  .kb-head{font-size:11.5px; font-weight:800; color:#118a5f; letter-spacing:.2px; margin-bottom:10px;}
+  .kp-item{margin-bottom:12px;}
+  .kp-item:last-child{margin-bottom:0;}
+  .kp-meta{font-size:12.5px; color:var(--ink2); margin-bottom:6px;}
+  .kp-meta b{color:var(--ink);}
+  .kp-tag{display:inline-block; font-size:10.5px; font-weight:800; border-radius:4px; padding:1px 7px; margin-right:6px; background:#eef4fc; color:#1c5cab; border:1px solid #cfe0f5; vertical-align:1px;}
+  .kp-tag.i2v, .kp-tag.t2v{background:#eef4fc; color:#1c5cab; border-color:#cfe0f5;}
+  .kp-tag.loop{background:#e9f7ef; color:#0d7a54; border-color:#bfe6d1;}
+  .kp-tag.oneshot{background:#f4f3ee; color:#6b6960; border-color:#e2e0d7;}
+  .kp-pre{position:relative; background:#141412; color:#e8e6df; font-size:11.6px; line-height:1.6; border-radius:8px; padding:10px 60px 10px 12px; white-space:pre-wrap; word-break:break-word; font-family:Consolas,"Malgun Gothic",monospace;}
+  .kp-copy{position:absolute; top:6px; right:6px; font-size:10.5px; font-weight:700; background:#fff; color:#0b0b0b; border:none; border-radius:5px; padding:3px 9px; cursor:pointer;}
+  .kp-copy:hover{opacity:.8;}
+  .kp-note{font-size:11.5px; color:var(--muted); margin-top:6px;}
+  /* Kling 생성 이미지 갤러리 */
+  .kp-imgs{display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:8px; margin:8px 0 10px;}
+  .kguide .kp-imgs{grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); max-width:520px;}
+  .kp-imgs figure{margin:0; cursor:zoom-in;}
+  .kp-imgs figure.zoom{grid-column:1/-1; cursor:zoom-out;}
+  .kp-imgs img{width:100%; height:auto; display:block; border-radius:8px; border:1px solid var(--ring);}
+  .kp-imgs figcaption{font-size:10.5px; color:var(--muted); margin-top:3px; line-height:1.4;}
+</style>
+</head>
+<body>
+<div id="ddayBadge" style="position:fixed; top:12px; right:12px; z-index:999; background:#0b0b0b; color:#fff; border-radius:24px; padding:7px 16px; box-shadow:0 2px 10px rgba(0,0,0,.25); display:flex; align-items:baseline; gap:8px;">
+  <span class="js-dday" style="font-size:17px; font-weight:800; letter-spacing:-.3px;">D-··</span>
+  <span style="font-size:11px; color:#c3c2b7; font-weight:600;">공연 2026.9.12(토)</span>
+</div>
+<div class="wrap">
+
+<header>
+  <h1>김창영 수원 대본 전문 — 부분별 AI영상 · 연출 요소 · 곡목</h1>
+  <div class="sub">「정조XR」(수원 가회당 · 2026.9.12(토) 확정) 대본 초안 원문 전체 + 씬별 제작 요소 주석 + 스토리보드/루프 42컷 · 2026-07-14 통합본</div>
+  <div class="src">대본 원문은 축약 없이 전량 수록 · 곡 정보는 확정 곡목표(7/11 링크본, 11곡+앵콜) 병기 · ▶ 버튼은 페이지 내 재생 · ⚠대본 14슬롯 ↔ 곡목표 12곡 매칭 미확정 · <a href="#kling-guide" style="color:var(--ink); font-weight:700;">🎬 Kling 영상 프롬프트 + 생성 이미지 = 각 장면 박스에 포함</a> · 🖼 이미지 클릭 시 원본 파일 열기(새 탭)</div>
+<div style="margin-top:10px; font-size:12.5px; font-weight:700; color:#a06f00; background:#fef7e8; border:1px solid #f0debb; border-radius:8px; padding:8px 14px;">⚠ 본 문서의 곡 배치(장면–곡 매칭)는 Claude(AI)를 활용해 임의로 배정한 초안이며, 확정된 프로그램이 아닙니다. 최종 곡목과 배치는 음악감독·연출 협의로 확정됩니다.</div>
+</header>
+
+<div class="legend">
+  <span class="chip"><span class="dot" style="background:var(--c-video)"></span>AI영상 — 사전 제작 영상 (모션·연기)</span>
+  <span class="chip"><span class="dot" style="background:var(--c-bg)"></span>AI배경 — 정지·준정지 이미지 (부담 낮음)</span>
+  <span class="chip"><span class="dot" style="background:var(--c-dir)"></span>연출 요소 — 실시간·배우 동선·소품</span>
+  <span class="chip"><span class="dot" style="background:var(--c-song)"></span>곡목</span>
+</div>
+<div class="legend-note">난이도: <span class="lv max">최상</span> <span class="lv high">상</span> <span class="lv mid">중</span> <span class="lv low">하</span></div>
+
+<div class="tiles">
+  <div class="tile"><div class="lab">XR마에스트로 실시간</div><div class="val">4회</div><div class="det">M01 · M05 · M09 · M14 (정조 지휘 — 공연 정체성)</div></div>
+  <div class="tile"><div class="lab">원샷 클립 (5s)</div><div class="val">10개</div><div class="det">캐릭터·전환 — 프리렌더 1회 재사용</div></div>
+  <div class="tile"><div class="lab">배경 루프 (5s)</div><div class="val">4종</div><div class="det">규장각·광장·왕좌·장안문 — 심리스 반복</div></div>
+  <div class="tile"><div class="lab">곡-슬롯 매칭</div><div class="val">14↔12</div><div class="det">⚠ 대본 14슬롯 vs 곡목표 12곡 — 회의 확정</div></div>
+</div>
+
+<!-- 확정 곡목표 뮤직 스트립 -->
+<div class="songlist">
+  <h3>확정 곡목표 (7/11 링크본, 11곡 + 앵콜) — 슬롯 배정 미확정</h3>
+  <div class="desc">대본의 M01~M14 슬롯에 어느 곡을 넣을지 미확정. 아래는 곡목표 순서 그대로.</div>
+  <div class="songrow"><span class="n">1</span> Duo de Lakmé (꽃의 이중창) <span class="c">Delibes 《라크메》</span><span class="sp"></span><button class="play" onclick="playYT(this,'deYpQe7Zwqg')">▶ 반주</button><button class="play alt" onclick="playYT(this,'C1ZL5AxmK_A')">▶ 참고</button></div>
+  <div class="songrow"><span class="n">2</span> 뱃노래 <span class="c">석호 시 · 조두남 곡</span><span class="sp"></span><button class="play" onclick="playYT(this,'gGIIYxi4-3U')">▶ 반주</button><button class="play alt" onclick="playYT(this,'uGiFYs1Hvhw')">▶ 참고</button></div>
+  <div class="songrow"><span class="n">3</span> 시간에 기대어 <span class="c">최진 작사·작곡 · MR 추후 요청</span><span class="sp"></span><button class="play alt" onclick="playYT(this,'XGapfkyfz94')">▶ 참고</button></div>
+  <div class="songrow"><span class="n">4</span> 동심초 <span class="c">설도 시 · 김성태 곡</span><span class="sp"></span><button class="play alt" onclick="playYT(this,'h0_YVK3vf8c')">▶ 참고</button></div>
+  <div class="songrow"><span class="n">5</span> 얼굴 <span class="c">심봉석 시 · 신귀복 곡</span><span class="sp"></span><button class="play alt" onclick="playYT(this,'Wt8EBKo20Vs')">▶ 참고</button></div>
+  <div class="songrow"><span class="n">6</span> Papageno, Papagena 이중창 <span class="c">Mozart 《마술피리》</span><span class="sp"></span><button class="play alt" onclick="playYT(this,'lP9V7_fevgQ')">▶ 참고</button></div>
+  <div class="songrow"><span class="n">7</span> Barcarolle <span class="c">Offenbach</span><span class="sp"></span><button class="play" onclick="playYT(this,'U2xyUaEdJBE')">▶ 반주</button><button class="play alt" onclick="playYT(this,'0u0M4CMq7uI')">▶ 참고</button></div>
+  <div class="songrow"><span class="n">8</span> Nessun dorma <span class="c">Puccini</span><span class="sp"></span><button class="play" onclick="playYT(this,'8jRiitBGt7s')">▶ 반주</button></div>
+  <div class="songrow"><span class="n">9</span> 나를 태워라 <span class="c">뮤지컬 《이순신》 · 작곡·허가처 확인 필요</span></div>
+  <div class="songrow"><span class="n">10</span> 삶이 그대를 속일지라도 <span class="c">김효근 곡 · 푸시킨 시</span></div>
+  <div class="songrow"><span class="n">11</span> Lippen schweigen <span class="c">Lehár 《유쾌한 미망인》</span></div>
+  <div class="songrow"><span class="n">앵콜</span> Make Our Garden Grow <span class="c">Bernstein 《Candide》 · ⚠저작권 보호 중 — 사용 허가 필수</span><span class="sp"></span><button class="play alt" onclick="playYT(this,'-DROkQJc_F0')">▶ 참고</button></div>
+  <div class="player"></div>
+  <div class="note">⚠ 대본 M09 지시 "다소 슬픈 내용의 노래", M02~M04 "한국 가곡 중심" — 곡 배정 시 참조. 번스타인 앵콜은 미디어아트 제작 착수 전 저작권 확인 선행.</div>
+</div>
+
+<div class="kguide" id="kling-guide">
+  <h3>🎬 Kling 영상 생성 — 제작 가이드 (2026-07-14 · 크레딧 절약형)</h3>
+  <div class="g">
+    · <b>크레딧 절약 핵심</b>: 긴 영상 대신 <b>짧은 5초 클립</b>을 만들어 무대에서 반복 재생. Kling은 5초·10초 단위만 지원 → "6초"는 5초로 생성해 루프(<span class="kp-tag loop" style="margin:0 2px;">루프 · 5s</span>).<br>
+    · <b>배경 세그먼트</b>(정조 토크·성악 구간)는 <b>1개의 5초 심리스 루프 클립</b>으로 전체 구간 커버 — 최대 절약 지점 (F1~F4).<br>
+    · <b>핑퐁(부메랑) 루프</b>: 5초 클립을 정방향→역방향으로 이어 붙이면 pop 없이 10초처럼. 재생기(Unity/프리미어)에서 처리, 크레딧 0 추가.<br>
+    · 배경은 가급적 <b>정지 이미지</b>(이미지 크레딧이 훨씬 저렴) + 엔진 내 미세 무빙(느린 줌·패럴럭스)으로 비디오 생성 자체를 회피.<br>
+    · 캐릭터 등장 컷·스펙터클 전환은 본질적으로 1회성(루프 불가, <span class="kp-tag oneshot" style="margin:0 2px;">1회 · 5s</span>) → 5초 원샷으로 짧게, 프리렌더 1회 후 매 공연 재사용.<br>
+    · 캐릭터 컷: Unity 렌더 스틸을 <b>I2V 시작 프레임</b>으로(일관성 확보) / 무인물: T2V 또는 스틸→I2V · 16:9 · 1080p · 리트라이 3~10회.<br>
+    · <span class="warnflag">7/13 원칙 — AI영상은 배경 보조. 반복 실패 시 3D 렌더(Unity 시네마틱)로 대체.</span> XR마에스트로 실시간 지휘(M01·M05·M09·M14)는 Unity 배경 — Kling 불필요.<br>
+    · 각 클립 프롬프트·복사 버튼은 아래 <b>해당 장면 섹션의 초록 박스</b>에. 캐릭터 앵커 문구는 전 클립 동일.<br>
+    <div style="margin-top:8px;"><b>정조 캐릭터 앵커 — Kling 생성 클로즈업 (전 클립 공통 레퍼런스)</b></div><div class="kp-imgs"><figure><a href="ST_5.png" target="_blank" rel="noopener"><img src="thumbs/ST_5.jpg" alt="ST_5 — 캐릭터 앵커 클로즈업 · 곤룡포/익선관/수염 일관성 기준" loading="lazy"></a><figcaption>ST_5 — 캐릭터 앵커 클로즈업 · 곤룡포/익선관/수염 일관성 기준</figcaption></figure></div>
+    <div style="margin-top:8px;"><b>공통 네거티브 프롬프트</b> (모든 클립 동일 적용):</div>
+    <div class="kp-pre" style="margin-top:6px;"><button class="kp-copy" onclick="copyKP(this)">복사</button><span>photorealistic skin, uncanny realistic face, extra fingers, deformed hands, modern clothing, modern buildings, cars, power lines, Chinese hanfu, Japanese kimono, Japanese castle, text, subtitles, watermark, logo, flickering, jittering, abrupt cuts</span></div>
+  </div>
+</div>
+
+<!-- ===== 프리쇼 ===== -->
+<div class="scene">
+  <div class="s-head"><span class="no">프리쇼</span><span class="t">규장각의 정조 — 오프닝 인터랙션</span></div>
+  <div class="anno">
+    <div class="a-row"><div class="a-key"><span class="dot" style="background:var(--c-video)"></span>AI영상</div><div class="a-val"><b>창덕궁 규장각 내부 + 정조 장서 정리</b> — 정조 캐릭터(곤룡포 일관성), 규장각 서가 재현(디자인 예시에 확정 구도 이미지), 화면 밖으로 걸어 나오는 전환 연기 <span class="lv high">상</span></div></div>
+    <div class="a-row"><div class="a-key"><span class="dot" style="background:var(--c-dir)"></span>연출 요소</div><div class="a-val">스크린 안→밖 전환(캐릭터→배우) · 관객 문답 인터랙션("과인이 누구인지"/본명 이산 맞추기 — 정답·오답 양쪽 리액션 준비) · 캐릭터 톤: <b>코믹하면서도 근엄</b>(디자인 예시)</div></div>
+  </div>
+  <div class="klingbox">
+    <div class="kb-head">🎬 Kling 프롬프트 — 정조 캐릭터 등장 컷 (I2V · Unity 렌더 스틸을 시작 프레임으로)</div>
+    <div class="kp-item">
+      <div class="kp-meta"><span class="kp-tag i2v">I2V</span><span class="kp-tag oneshot">1회 · 5s</span><b>A1 · 규장각 장서 정리</b></div>
+      <div class="kp-imgs"><figure><a href="ST_1.png" target="_blank" rel="noopener"><img src="thumbs/ST_1.jpg" alt="ST_1 — 장서 정리 스틸 · I2V 시작 프레임 후보" loading="lazy"></a><figcaption>ST_1 — 장서 정리 스틸 · I2V 시작 프레임 후보</figcaption></figure></div>
+      <div class="kp-pre"><button class="kp-copy" onclick="copyKP(this)">복사</button><span>A stylized low-poly 3D animated King Jeongjo of Joseon — crimson-red silk royal robe (gonryongpo) with golden circular dragon emblems on the chest and shoulders, an ornate jade-and-gold royal belt, a black silk royal cap (ikseongwan) with two rounded upright wings, neatly groomed black beard and mustache, and a dignified warm stylized face — is carefully arranging old bound hanji books on tall dark-wood shelves inside Gyujanggak, the royal library of Changdeokgung palace. Traditional Korean Joseon-dynasty interior with dancheong painted beams, soft daylight through paper windows, floating dust motes. He slides a book into place and gently pats its spine. Camera: slow dolly-in from behind at waist height. Clean stylized 3D animation, cinematic game-cutscene look, soft warm lighting, stable consistent character design, smooth natural motion.</span></div>
+    </div>
+    <div class="kp-item">
+      <div class="kp-meta"><span class="kp-tag i2v">I2V</span><span class="kp-tag oneshot">1회 · 5s</span><b>A2 · 관객 발견 (턴 + 미소)</b></div>
+      <div class="kp-imgs"><figure><a href="ST_2.png" target="_blank" rel="noopener"><img src="thumbs/ST_2.jpg" alt="ST_2 — 서가 사이 관객 발견 · 턴+미소" loading="lazy"></a><figcaption>ST_2 — 서가 사이 관객 발견 · 턴+미소</figcaption></figure><figure><a href="ST_3.png" target="_blank" rel="noopener"><img src="thumbs/ST_3.jpg" alt="ST_3 — 관객 문답 정면 컷 · I2V 시작 프레임 후보" loading="lazy"></a><figcaption>ST_3 — 관객 문답 정면 컷 · I2V 시작 프레임 후보</figcaption></figure></div>
+      <div class="kp-pre"><button class="kp-copy" onclick="copyKP(this)">복사</button><span>A stylized low-poly 3D animated King Jeongjo of Joseon — crimson-red silk royal robe (gonryongpo) with golden circular dragon emblems on the chest and shoulders, an ornate jade-and-gold royal belt, a black silk royal cap (ikseongwan) with two rounded upright wings, neatly groomed black beard and mustache, and a dignified warm stylized face — stands between library shelves holding a book. He pauses, notices the audience, turns his upper body toward the camera and breaks into a pleased yet dignified smile, straightening his posture with royal confidence and giving a small approving nod. Traditional Korean royal library interior. Camera: static medium shot, shallow depth of field. Clean stylized 3D animation, cinematic game-cutscene look, soft warm lighting, stable consistent character design, smooth natural motion.</span></div>
+    </div>
+    <div class="kp-item">
+      <div class="kp-meta"><span class="kp-tag i2v">I2V</span><span class="kp-tag oneshot">1회 · 5s</span><b>A3 · 화면 밖 워크아웃</b></div>
+      <div class="kp-imgs"><figure><a href="ST_4.png" target="_blank" rel="noopener"><img src="thumbs/ST_4.jpg" alt="ST_4 — 통로 워크아웃 · I2V 시작 프레임 후보" loading="lazy"></a><figcaption>ST_4 — 통로 워크아웃 · I2V 시작 프레임 후보</figcaption></figure></div>
+      <div class="kp-pre"><button class="kp-copy" onclick="copyKP(this)">복사</button><span>A stylized low-poly 3D animated King Jeongjo of Joseon — crimson-red silk royal robe (gonryongpo) with golden circular dragon emblems on the chest and shoulders, an ornate jade-and-gold royal belt, a black silk royal cap (ikseongwan) with two rounded upright wings, neatly groomed black beard and mustache, and a dignified warm stylized face — closes a book, then walks slowly and confidently straight toward the camera along the library aisle, his robe swaying naturally with each step, until his crimson robe fills the entire frame and darkens it. Traditional Korean royal library interior. Camera: static shot at chest height; the character walks into and past the lens. Clean stylized 3D animation, cinematic game-cutscene look, soft warm lighting, stable consistent character design, smooth natural motion.</span></div>
+      <div class="kp-note">마지막 프레임이 어두워지는 컷 = 배우 등장 큐.</div>
+    </div>
+  </div>
+  <div class="script"><div class="cap">대본 원문</div>
+    <p class="dir">(영상) 창덕궁의 규장각. 정조는 장서들을 정리하고 있다. 그러다가 관객들 발견한다. 뚜벅뚜벅 화면 밖으로 걸어 나오듯이 한다, 정조 역 배우도 무대 위로 나온다.</p>
+    <p class="line"><b>정조</b>: 아, 오셨군 그래. 반갑소, 이런 모습으로 백성들을 만나니 감회가 새롭소. 과인이 누구인지 아는가?</p>
+    <p class="dir">관객들, 호응한다.</p>
+    <p class="line"><b>정조</b>: 그래, 그래, 과인이 바로 자네들이 부르기를, 조선의 22대 국왕 정조일세. 내 본명을 아는 자가 있는가?</p>
+    <p class="dir">(맞추면 맞추는대로, 못 맞추면 못 맞추는대로 반응)</p>
+    <p class="line"><b>정조</b>: 그래, 이 자 성씨에 이름 셈 산 자를 써서 이산일세. 백성들을 살피고 헤아리다라는 뜻을 가지고 있지. 임금에게 잘 어울리는 이름이라고 생각하지 않는가? 내 살아 생전엔 이름으로 불리는 일이 없었으나, 지금 같은 세상엔 이름이 중요하지 않은가. (사이) 자, 그럼 과인이 여기 서 있는 까닭을 궁금해할 사람들이 많을 것 같소. 다만 말보다는 행동이 중요한 법이라, 우선 시작부터 해볼까.</p>
+  </div>
+</div>
+
+<!-- ===== M01 ===== -->
+<div class="scene">
+  <div class="s-head"><span class="no">M01</span><span class="t">미정 (정조 직접 지휘)</span><span class="fixinfo">곡목표 유력: Duo de Lakmé (꽃의 이중창)</span></div>
+  <div class="anno">
+    <div class="a-row"><div class="a-key"><span class="dot" style="background:var(--c-dir)"></span>연출 요소</div><div class="a-val"><b>XR마에스트로 실시간 ①</b> — 대본 명시 "영상, XR마에스트로로 바뀐다" → 정조 배우 바디트래킹 지휘 → 곡 종료 시 XR마에스트로 종료. 지휘용 배경 신규 설계 필요(기존 배경 형태 변경 요청 반영) · 공치사 컨셉 선언 토크(카드 소품)</div></div>
+    <div class="a-row"><div class="a-key"><span class="dot" style="background:var(--c-song)"></span>곡</div><div class="a-val">대본 미정 — 곡목표 1번 꽃의 이중창 유력
+      <span class="music"><button class="play" onclick="playYT(this,'deYpQe7Zwqg')">▶ 반주(MR)</button><button class="play alt" onclick="playYT(this,'C1ZL5AxmK_A')">▶ 참고</button></span></div></div>
+  </div>
+  <div class="player"></div>
+  <div class="script"><div class="cap">대본 원문</div>
+    <p class="dir">성악가들, 등장한다. 영상, XR마에스트로로 바뀐다.</p>
+    <p class="mnote">M01. 미정 (정조 직접 지휘)</p>
+    <p class="dir">노래 끝난 후 XR마에스트로 끝난다. 성악가들도 퇴장.</p>
+    <p class="line"><b>정조</b>: 하하, 어떻소, 과인이 지휘하는 모습도 꽤 괜찮지? 오늘 순서 중 과인이 지휘하는 모습도 중간중간 있으니 차분히 기다리시길 바라오. (손에 있는 카드를 읽으며) 자, 오늘 XR 마에스트로 정조 공연에 온 백성들을 환영하오! (박수 유도, 그리고 카드를 던져 버린다) 에잉, 아직도 양이 말이 익숙치가 않으니 원. 아무튼 오늘 공연에 대해 설명하자면, 좀 쑥스럽지만 공치사를 하고자 함이요. 무슨 공치사냐? 과인이 생전에 어떤 업적을 남겼느냐, 이 말이오. 요즘 백성들 쓰는 말을 배웠소. 용법이 이상하다고? 그런가보다 하고 넘어가시오. 다만 공치사만 하자니 또 백성들이 지루해할까 봐 음악을 겻들인 것이오. 과인은 양악은 잘 모르니 특별히 한국 가곡이라고 하는 것들로 구성해 봤소. 과인이 말이 너무 길어지면 백성들도 피곤하니, 다음 곡을 들어봅시다.</p>
+  </div>
+</div>
+
+<!-- ===== M02 ===== -->
+<div class="scene">
+  <div class="s-head"><span class="no">M02</span><span class="t">(곡 미정) + 공치사 ① 규장각</span><span class="fixinfo">대본 힌트: 한국 가곡 중심 구성</span></div>
+  <div class="anno">
+    <div class="a-row"><div class="a-key"><span class="dot" style="background:var(--c-bg)"></span>AI배경</div><div class="a-val">규장각 내부 유지 (디자인 예시 확정 구도) <span class="lv low">하</span></div></div>
+    <div class="a-row"><div class="a-key"><span class="dot" style="background:var(--c-dir)"></span>연출 요소</div><div class="a-val">정조 배우 등퇴장 반복 동선 · 공치사 ① 토크: 규장각(기록 문화·지식인 양성) · <b>유네스코 종이 소품</b>(글자 보여주기 개그)</div></div>
+    <div class="a-row"><div class="a-key"><span class="dot" style="background:var(--c-song)"></span>곡</div><div class="a-val">미정 — 한국 가곡 후보군(뱃노래·시간에 기대어·동심초 등, 상단 곡목표 스트립에서 청취)</div></div>
+  </div>
+  <div class="klingbox">
+    <div class="kb-head">🎬 Kling 프롬프트 — 규장각 배경 루프 (T2V · 저우선, 정지 이미지 대체 가능)</div>
+    <div class="kp-item">
+      <div class="kp-meta"><span class="kp-tag t2v">T2V</span><span class="kp-tag loop">루프 · 5s</span><b>F1 · 규장각 내부 앰비언트</b></div>
+      <div class="kp-imgs"><figure><a href="규장각 내부_1 (1).png" target="_blank" rel="noopener"><img src="thumbs/규장각 내부_1 (1).jpg" alt="규장각 내부_1 (1) — 좌식 열람 구도" loading="lazy"></a><figcaption>규장각 내부_1 (1) — 좌식 열람 구도</figcaption></figure><figure><a href="규장각 내부_1 (2).png" target="_blank" rel="noopener"><img src="thumbs/규장각 내부_1 (2).jpg" alt="규장각 내부_1 (2) — 저광량 석양 구도" loading="lazy"></a><figcaption>규장각 내부_1 (2) — 저광량 석양 구도</figcaption></figure><figure><a href="규장각 내부_1 (3).png" target="_blank" rel="noopener"><img src="thumbs/규장각 내부_1 (3).jpg" alt="규장각 내부_1 (3) — 대형 서가 홀 구도" loading="lazy"></a><figcaption>규장각 내부_1 (3) — 대형 서가 홀 구도</figcaption></figure></div>
+      <div class="kp-pre"><button class="kp-copy" onclick="copyKP(this)">복사</button><span>Ambient background loop — empty interior of Gyujanggak royal library, tall dark-wood shelves filled with bound hanji books, dancheong painted beams, soft daylight through paper windows. Camera fully locked, no camera movement; only floating dust motes and a subtle sway of light in slow continuous cyclic motion. Compose so the first and last frames match, so the 5-second clip can be repeated back-to-back as a seamless loop. No people.</span></div>
+      <div class="kp-note">M03·M04(규장각 유지)도 이 클립 재사용. XR 실시간 M01은 Unity 배경 — Kling 불필요.</div>
+    </div>
+  </div>
+  <div class="script"><div class="cap">대본 원문</div>
+    <p class="dir">정조 배우, 퇴장한다. 성악가, 입장한다.</p>
+    <p class="mnote">M02.</p>
+    <p class="dir">성악가, 퇴장한다. 정조 배우, 입장한다.</p>
+    <p class="line"><b>정조</b>: 좋소. 아주 좋소. 자, 과인이 공치사를 한다 하였으니, 첫번째는 무엇이냐? 혹시 지금 배경으로 보이는 이곳이 어딘지 아시오? 그렇소, 규장각이오! 우리 백성들의 선조들이 얼마나 기록에 진심이었는지는 말해봐야 입만 아플 것이오. 규장각은 그 기록의 집대성이라 할 수 있겠소. 아울러 단순 서고로서의 역할 뿐만 아니라, 새로운 지식인들을 양성하는 중요한 기관이었단 말이오. (다시 종이를 주섬주섬 꺼내며) 그리고 어… 음… 이거 읽을 줄 아시오? (유네스코 글자 보여준다), 그래, 그래, 유네스코. 자그마치 여섯 개의 유네스코 세계문화유산이 이 규장각에 있소. 백성들은 자부심을 가져도 좋소. 그럼 오늘은 왜 과인이 공치사를 해야 하는 공연인 것이냐, 이건 이번엔 두어 곡 듣고 나서 얘기해주겠소. 박수!</p>
+  </div>
+</div>
+
+<!-- ===== M03·M04 ===== -->
+<div class="scene">
+  <div class="s-head"><span class="no">M03·M04</span><span class="t">(곡 미정) 성악 2곡 연속 + 화성 도입 토크</span></div>
+  <div class="anno">
+    <div class="a-row"><div class="a-key"><span class="dot" style="background:var(--c-bg)"></span>AI배경</div><div class="a-val">규장각 유지 <span class="lv low">하</span></div></div>
+    <div class="a-row"><div class="a-key"><span class="dot" style="background:var(--c-dir)"></span>연출 요소</div><div class="a-val">성악 2곡 연속 배치 · 관객 호응 유도("여기가 어디오? 수원!") · "나 때는 말이야" 개그 → 배경 전환 예고</div></div>
+    <div class="a-row"><div class="a-key"><span class="dot" style="background:var(--c-song)"></span>곡</div><div class="a-val">미정 — 곡목표 후보군에서 배정 (⚠슬롯 압축 후보 구간)</div></div>
+  </div>
+  <div class="script"><div class="cap">대본 원문</div>
+    <p class="dir">정조 배우, 퇴장한다. 성악가, 입장한다.</p>
+    <p class="mnote">M03 / M04</p>
+    <p class="dir">정조 배우, 입장한다.</p>
+    <p class="line"><b>정조</b>: 사실 과인도 음악을 좋아했소. 당시엔 왕으로서 단순히 즐기기만 하긴 어려웠지만 말이오. 여하튼 본인이 오늘 공치사를 하는 이유, 그것도 바로 여기에서! 여기가 어디오? (호응 유도) 그래, 수원 아니오! 수원하면 화성 아니오, 화성! 그리고 화성을 지은 사람이 누군가? 누구라고? 그래, 어디 임금의 묘호를 함부로 부르나? 여기 백성들이 아니라 역도들이 모였구먼 그래. 농담일세. 지금이 어디 나 때랑 같나? 나 때는 말이야… 아니, 잠깐. 우선 배경을 좀 바꿔야겠군. 어디 보자…</p>
+  </div>
+</div>
+
+<!-- ===== 전환 ===== -->
+<div class="scene">
+  <div class="s-head"><span class="no">전환</span><span class="t">화성성역의궤 → 수원 화성 모핑 (공연 최대 시각 전환)</span></div>
+  <div class="anno">
+    <div class="a-row"><div class="a-key"><span class="dot" style="background:var(--c-video)"></span>AI영상</div><div class="a-val"><b>의궤→화성 모핑</b> — 정조 캐릭터가 규장각에서 의궤를 찾아 펼침 → 도면 클로즈업 → <b>도면 모양 그대로 실제 화성으로 모핑</b> → 유여택 앞 광장 도착. 디자인 예시 보강: <b>"화성 정문에서 드론으로 들어가듯 쭉쭉 유여택까지"</b> — 모핑+드론 인 한 호흡 <span class="lv max">최상</span> (의궤 도면 텍스처·화성 실경·캐릭터 연기 결합)</div></div>
+    <div class="a-row"><div class="a-key"><span class="dot" style="background:var(--c-dir)"></span>연출 요소</div><div class="a-val">배우 스크린 뒤 진입 → 캐릭터 등장(안↔밖 전환 문법) · 전환 완료 후 배우 재등장 + 화면 캐릭터 병행</div></div>
+  </div>
+  <div class="klingbox">
+    <div class="kb-head">🎬 Kling 프롬프트 — 의궤→화성 모핑 (공연 최대 시각 전환)</div>
+    <div class="kp-item">
+      <div class="kp-meta"><span class="kp-tag i2v">I2V</span><span class="kp-tag oneshot">1회 · 5s</span><b>B1 · 화성성역의궤 펼침 (캐릭터)</b></div><div class="kp-imgs"><figure><a href="Untitled(17).png" target="_blank" rel="noopener"><img src="thumbs/Untitled(17).jpg" alt="의궤 펼침 — 서가 책상 오버숄더" loading="lazy"></a><figcaption>의궤 펼침 — 서가 책상 오버숄더</figcaption></figure><figure><a href="Untitled(18).png" target="_blank" rel="noopener"><img src="thumbs/Untitled(18).jpg" alt="의궤 두루마리 도면 클로즈" loading="lazy"></a><figcaption>의궤 두루마리 도면 클로즈</figcaption></figure></div>
+      <div class="kp-pre"><button class="kp-copy" onclick="copyKP(this)">복사</button><span>A stylized low-poly 3D animated King Jeongjo of Joseon — crimson-red silk royal robe (gonryongpo) with golden circular dragon emblems on the chest and shoulders, an ornate jade-and-gold royal belt, a black silk royal cap (ikseongwan) with two rounded upright wings, neatly groomed black beard and mustache, and a dignified warm stylized face — pulls an old thick royal volume from a library shelf, lays it on a low wooden desk and opens it with both hands, revealing pages of ink-drawn architectural diagrams. Traditional Korean royal library interior. Camera: over-the-shoulder shot slowly pushing in toward the open book until the page fills the frame. Clean stylized 3D animation, cinematic game-cutscene look, soft warm lighting, stable consistent character design, smooth natural motion.</span></div>
+      <div class="kp-note">엔드 프레임(도면 풀프레임)이 B2 시작 프레임과 이어지도록 매칭.</div>
+    </div>
+    <div class="kp-item">
+      <div class="kp-meta"><span class="kp-tag t2v">T2V</span><span class="kp-tag oneshot">1회 · 5s</span><b>B2 · 의궤 도면 → 실제 화성 모핑</b></div><div class="kp-imgs"><figure><a href="Untitled(19).png" target="_blank" rel="noopener"><img src="thumbs/Untitled(19).jpg" alt="도면 위 화성 오버레이 — 모핑 중간 단계" loading="lazy"></a><figcaption>도면 위 화성 오버레이 — 모핑 중간 단계</figcaption></figure><figure><a href="Untitled(20).png" target="_blank" rel="noopener"><img src="thumbs/Untitled(20).jpg" alt="도면 3D 미니어처 화성 — 모핑 완성 단계" loading="lazy"></a><figcaption>도면 3D 미니어처 화성 — 모핑 완성 단계</figcaption></figure></div>
+      <div class="kp-pre"><button class="kp-copy" onclick="copyKP(this)">복사</button><span>Extreme close-up of an antique Joseon-dynasty architectural blueprint of Suwon Hwaseong fortress, drawn in black ink with red seal stamps on aged hanji paper. The ink lines slowly rise from the page, extrude into three dimensions and morph into the real stone walls, gates and pavilions of Suwon Hwaseong seen from the air, while the paper texture dissolves into green hills and fortress grounds. Camera: begins top-down on the page, then gradually tilts and lifts into an aerial perspective. One continuous seamless morphing transition, magical but restrained. Clean stylized 3D animation matching a low-poly game-art world, traditional Korean Joseon-dynasty architecture with dancheong painted woodwork, soft warm late-afternoon lighting, smooth stable camera motion, no people.</span></div>
+      <div class="kp-note">실제 의궤 도면 스캔(퍼블릭 도메인)을 시작 프레임으로 쓰는 I2V 변형도 시도 가치. 기본 5초로 생성(절약) — 신호샷이라 예산 여유 시에만 10초 권장.</div>
+    </div>
+    <div class="kp-item">
+      <div class="kp-meta"><span class="kp-tag t2v">T2V</span><span class="kp-tag oneshot">1회 · 5s</span><b>B3 · 장안문 → 유여택 드론 인</b></div>
+      <div class="kp-imgs"><figure><a href="Untitled(23).png" target="_blank" rel="noopener"><img src="thumbs/Untitled(23).jpg" alt="드론 인 ① — 성문 아치 진입" loading="lazy"></a><figcaption>드론 인 ① — 성문 아치 진입</figcaption></figure><figure><a href="Untitled(22).png" target="_blank" rel="noopener"><img src="thumbs/Untitled(22).jpg" alt="드론 인 ② — 행궁 지붕 통과" loading="lazy"></a><figcaption>드론 인 ② — 행궁 지붕 통과</figcaption></figure><figure><a href="Untitled(24).png" target="_blank" rel="noopener"><img src="thumbs/Untitled(24).jpg" alt="드론 인 ③ — 화성 부감" loading="lazy"></a><figcaption>드론 인 ③ — 화성 부감</figcaption></figure><figure><a href="Untitled(21).png" target="_blank" rel="noopener"><img src="thumbs/Untitled(21).jpg" alt="드론 인 ④ — 아치 프레임 너머 유여택" loading="lazy"></a><figcaption>드론 인 ④ — 아치 프레임 너머 유여택</figcaption></figure></div>
+      <div class="kp-pre"><button class="kp-copy" onclick="copyKP(this)">복사</button><span>Smooth FPV drone shot flying forward through the stone arch of Janganmun, the main north gate of Suwon Hwaseong fortress, then gliding low over the historic palace courtyard, stone walls and tiled rooflines, and slowing to a stop in front of Yuyeotaek pavilion of Hwaseong Haenggung. Traditional Korean Joseon-dynasty stone-and-timber architecture with dancheong details, silk banners gently waving, late-afternoon golden light. Camera: one continuous forward drone fly-through, no cuts. Clean stylized 3D animation matching a low-poly game-art world, soft warm lighting, smooth stable camera motion, no people.</span></div>
+      <div class="kp-note">디자인 예시 "화성 정문에서 드론으로 쭉쭉 유여택까지" 반영. B2 엔드와 톤 연결.</div>
+    </div>
+  </div>
+  <div class="script"><div class="cap">대본 원문</div>
+    <p class="dir">정조 배우, 스크린 뒤로 들어간다. 스크린 뒤로 들어가자 영상에 정조 캐릭터가 나타난다. 그는 규장각 내에 있는 화성성역의궤를 찾아 펼친다. 화성성역의궤의 이미지가 클로즈업되고, 그대로 그 모양을 본 딴 현실의 화성 모습으로 배경 바뀐다. 화성의 유여택 앞 광장으로. 다시 정조가 스크린 앞으로 나오고, 마찬가지로 캐릭터도 화면에 비춰진다.</p>
+    <p class="line"><b>정조</b>: 자! 여기가 어디오! 그래, 수원 화성일세! 언제 봐도 잘 지었단 말이야. 우리 후손들이 잘 복원해준 덕분이겠지. 근데 어떻게 복원했을까? 내가 방금 규장각에서 펼쳤던 도서는 &lt;화성성역의궤&gt;요. 크, 이걸로 말할 것 같으면 우리 규장각의 대표 출판 서적이라 볼 수 있지. 화성의 설계도부터 시작해서 인부며 자재며 어떻게 썼는지 상세히 나와 있는 책인데, 이 책이 있기 때문에 지금 수원 화성이… (종이를 꺼내든다)(천천히) 유, 네, 스, 코…에 세계문화유산에 등재될 수 있었소. &lt;화성성역의궤&gt; 그 자체도 이미 (종이 다시 꺼내들고) 유네스코 세계기록유산이라 이 말이지. 백성들도 내 나이 되어 보시게, 새로운 걸 익히는 게 쉽지가 않으이. 그래도 지휘는 잘 배웠다 이 말이오! 내 말이 또 너무 길어졌으니 흥을 복돋아야 하지 않겠는가?</p>
+  </div>
+</div>
+
+<!-- ===== M05 ===== -->
+<div class="scene">
+  <div class="s-head"><span class="no">M05</span><span class="t">정조XR마에스트로</span><span class="fixinfo">곡 미정</span></div>
+  <div class="anno">
+    <div class="a-row"><div class="a-key"><span class="dot" style="background:var(--c-dir)"></span>연출 요소</div><div class="a-val"><b>XR마에스트로 실시간 ②</b> — 유여택 광장 배경에서 정조 지휘 · 곡 후 공치사 ② 토크: 화성 4대 자랑(거중기·정약용 / 의궤 / 임금 고용·복지 / 계획도시) — 종이 소품 · <b>사도세자 언급 → 오열 급퇴장</b>(감정 전환점)</div></div>
+    <div class="a-row"><div class="a-key"><span class="dot" style="background:var(--c-bg)"></span>AI배경</div><div class="a-val">유여택 앞 광장 (디자인 예시 확정 구도) <span class="lv low">하</span></div></div>
+  </div>
+  <div class="klingbox">
+    <div class="kb-head">🎬 Kling 프롬프트 — 유여택 광장 배경 루프 (T2V · 저우선)</div>
+    <div class="kp-item">
+      <div class="kp-meta"><span class="kp-tag t2v">T2V</span><span class="kp-tag loop">루프 · 5s</span><b>F2 · 유여택 앞 광장 앰비언트</b></div>
+      <div class="kp-imgs"><figure><a href="유여택 광장 앞 (1).png" target="_blank" rel="noopener"><img src="thumbs/유여택 광장 앞 (1).jpg" alt="유여택 광장 앞 (1) — 깃발 열주 구도" loading="lazy"></a><figcaption>유여택 광장 앞 (1) — 깃발 열주 구도</figcaption></figure><figure><a href="유여택 광장 앞 (2).png" target="_blank" rel="noopener"><img src="thumbs/유여택 광장 앞 (2).jpg" alt="유여택 광장 앞 (2) — 정면 광각 구도" loading="lazy"></a><figcaption>유여택 광장 앞 (2) — 정면 광각 구도</figcaption></figure></div>
+      <div class="kp-pre"><button class="kp-copy" onclick="copyKP(this)">복사</button><span>Ambient background loop — empty stone courtyard in front of Yuyeotaek pavilion of Hwaseong Haenggung under soft afternoon light, silk banners gently swaying in a light breeze in a slow continuous cyclic rhythm, distant clouds drifting slowly. Camera fully locked, no camera movement. Compose so the first and last frames match, so the 5-second clip can be repeated back-to-back as a seamless loop. Traditional Korean Joseon-dynasty architecture, no people.</span></div>
+      <div class="kp-note">M05 XR 실시간 지휘 구간은 Unity 배경 — 이 클립은 토크 구간 배경용.</div>
+    </div>
+  </div>
+  <div class="script"><div class="cap">대본 원문</div>
+    <p class="dir">성악가들, 입장한다.</p>
+    <p class="mnote">M05 정조XR마에스트로</p>
+    <p class="dir">성악가들, 퇴장한다.</p>
+    <p class="line"><b>정조</b>: 박수 고맙소. 나 때는! 체통에 어긋나는 행동이었는데, 지금 와서 받고 보니 참 기분이 좋소. 자, 수원 화성에 대해서는 다음과 같은 네 가지 항목을 들어 과인의 공치사를 해보려고 하오.</p>
+    <p class="numli">1. 동서양의 최신 기술의 집대성이었소. 이 때 우리 참의가 참 고생 많이 하셨소. 여기서 참의라 함은 다산 정약용 선생을 말하는 것이오. 거중기가 처음 쓰인 것도 이 때였지.</p>
+    <p class="numli">2. &lt;화성성역의궤&gt;의 집필이오. 이건 앞서 말했으니 넘어가겠소.</p>
+    <p class="numli">3. 백성들을 부역으로 부리지 않고 제대로 임금을 치르고 고용했소이다. 아프면 약도 주고, 요즘 말로 휴가도 주고, 다치면 치료비도 주고 그랬소. 요즘 백성들이야 이런 게 너무 당연하겠지만 나 때는! 이게 얼마나 혁신적인 방식이었는지 말해봐야 입만 아프오.</p>
+    <p class="numli">4. 처음부터 잘 설계된 계획도시였소. 크기는 크지 않아도 화성 자체만으로 잘 돌아가게 만들었지. 원래는 선위를 마치고 아바마마를 추숭한 다음에 거기서 살 계획…</p>
+    <p class="line"><b>정조</b>: 크흑, 아바마마… 아니, 백성들, 미안하오. 노래 듣고 오시오.</p>
+  </div>
+</div>
+
+<!-- ===== 유여택 퇴장 ===== -->
+<div class="scene">
+  <div class="s-head"><span class="no">전환</span><span class="t">유여택 방문 — 오열 퇴장</span></div>
+  <div class="anno">
+    <div class="a-row"><div class="a-key"><span class="dot" style="background:var(--c-video)"></span>AI영상</div><div class="a-val">정조 캐릭터가 <b>유여택 안쪽 방문을 확 열고 들어가 확 닫는</b> 애니메이션 → 유여택 왕좌 클로즈업 <span class="lv mid">중</span> (캐릭터 연기 1컷 + 전각 내부)</div></div>
+  </div>
+  <div class="klingbox">
+    <div class="kb-head">🎬 Kling 프롬프트 — 오열 퇴장 + 왕좌 전환</div>
+    <div class="kp-item">
+      <div class="kp-meta"><span class="kp-tag i2v">I2V</span><span class="kp-tag oneshot">1회 · 5s</span><b>C1 · 오열 방문 쾅 퇴장 (캐릭터 · 코믹)</b></div><div class="kp-imgs"><figure><a href="Untitled(25).png" target="_blank" rel="noopener"><img src="thumbs/Untitled(25).jpg" alt="오열 퇴장 ① — 마루 이동" loading="lazy"></a><figcaption>오열 퇴장 ① — 마루 이동</figcaption></figure><figure><a href="Untitled(26).png" target="_blank" rel="noopener"><img src="thumbs/Untitled(26).jpg" alt="오열 퇴장 ② — 방문 확 열기" loading="lazy"></a><figcaption>오열 퇴장 ② — 방문 확 열기</figcaption></figure><figure><a href="Untitled(27).png" target="_blank" rel="noopener"><img src="thumbs/Untitled(27).jpg" alt="오열 퇴장 ③ — 소매 가림 클로즈" loading="lazy"></a><figcaption>오열 퇴장 ③ — 소매 가림 클로즈</figcaption></figure><figure><a href="Untitled(28).png" target="_blank" rel="noopener"><img src="thumbs/Untitled(28).jpg" alt="오열 퇴장 ④ — 문 안으로" loading="lazy"></a><figcaption>오열 퇴장 ④ — 문 안으로</figcaption></figure></div>
+      <div class="kp-pre"><button class="kp-copy" onclick="copyKP(this)">복사</button><span>A stylized low-poly 3D animated King Jeongjo of Joseon — crimson-red silk royal robe (gonryongpo) with golden circular dragon emblems on the chest and shoulders, an ornate jade-and-gold royal belt, a black silk royal cap (ikseongwan) with two rounded upright wings, neatly groomed black beard and mustache, and a dignified warm stylized face — covers his eyes with one long sleeve as if sobbing, hurries across the wooden veranda of a Korean pavilion to a latticed wooden door, flings it open, steps inside and slams it shut behind him, the door rattling once. Slightly comedic, exaggerated timing. Traditional Korean palace pavilion (Yuyeotaek). Camera: static medium-wide shot facing the door. Clean stylized 3D animation, cinematic game-cutscene look, soft warm lighting, stable consistent character design.</span></div>
+    </div>
+    <div class="kp-item">
+      <div class="kp-meta"><span class="kp-tag t2v">T2V</span><span class="kp-tag oneshot">1회 · 5s</span><b>C2 · 유여택 왕좌 푸시인</b></div>
+      <div class="kp-imgs"><figure><a href="Untitled(29).png" target="_blank" rel="noopener"><img src="thumbs/Untitled(29).jpg" alt="왕좌 — 정면 대칭 홀" loading="lazy"></a><figcaption>왕좌 — 정면 대칭 홀</figcaption></figure><figure><a href="Untitled(31).png" target="_blank" rel="noopener"><img src="thumbs/Untitled(31).jpg" alt="왕좌 — 수직 광선 빔" loading="lazy"></a><figcaption>왕좌 — 수직 광선 빔</figcaption></figure><figure><a href="kling_20260714_IMAGE_Image1_Hig_3222_0.png" target="_blank" rel="noopener"><img src="thumbs/kling_20260714_IMAGE_Image1_Hig_3222_0.jpg" alt="왕좌 — 하이앵글 클로즈" loading="lazy"></a><figcaption>왕좌 — 하이앵글 클로즈</figcaption></figure><figure><a href="kling_20260714_IMAGE_Image1_Ext_3222_0.png" target="_blank" rel="noopener"><img src="thumbs/kling_20260714_IMAGE_Image1_Ext_3222_0.jpg" alt="왕좌 — 열주 원경 터널" loading="lazy"></a><figcaption>왕좌 — 열주 원경 터널</figcaption></figure><figure><a href="kling_20260714_IMAGE_Image1_Pla_3222_0.png" target="_blank" rel="noopener"><img src="thumbs/kling_20260714_IMAGE_Image1_Pla_3222_0.jpg" alt="왕좌 — 전경 기둥 프레이밍" loading="lazy"></a><figcaption>왕좌 — 전경 기둥 프레이밍</figcaption></figure></div>
+      <div class="kp-pre"><button class="kp-copy" onclick="copyKP(this)">복사</button><span>A dim, quiet interior of a traditional Korean royal pavilion room (Yuyeotaek of Hwaseong Haenggung). An ornate wooden throne chair with a red silk cushion stands centered before a folding screen painted with the royal sun, moon and five peaks motif. A single shaft of soft light falls on the throne, dust motes floating. Camera: very slow dolly push-in toward the throne, solemn quiet mood. Clean stylized 3D animation matching a low-poly game-art world, traditional Korean Joseon-dynasty interior with dancheong painted woodwork, no people.</span></div>
+      <div class="kp-note">대본의 "왕좌 클로즈업" 지시 반영. M06~08 배경으로 이어짐.</div>
+    </div>
+  </div>
+  <div class="script"><div class="cap">대본 원문</div>
+    <p class="dir">정조, 얼굴을 가리며 급하게 퇴장한다. 정조 퇴장하자, 화면에서 정조 캐릭터가 나타나 유여택의 안쪽 방 문을 확 열고 들어가 확 닫아 버린다. 화면, 이제는 유여택의 왕좌가 잘 보이게 클로즈업된다.</p>
+    <p class="dir">당황한 성악가들 내쫓기듯 나와 노래한다.</p>
+  </div>
+</div>
+
+<!-- ===== M06~M08 ===== -->
+<div class="scene">
+  <div class="s-head"><span class="no">M06~08</span><span class="t">(곡 미정) 성악 3곡 + 추숭 토크</span></div>
+  <div class="anno">
+    <div class="a-row"><div class="a-key"><span class="dot" style="background:var(--c-bg)"></span>AI배경</div><div class="a-val">유여택 내부 · 왕좌 클로즈업 <span class="lv low">하</span></div></div>
+    <div class="a-row"><div class="a-key"><span class="dot" style="background:var(--c-video)"></span>AI영상</div><div class="a-val">정조 캐릭터가 문 열고 재등장 → 스크린 밖으로 걸어 나가는 컷 <span class="lv mid">중</span></div></div>
+    <div class="a-row"><div class="a-key"><span class="dot" style="background:var(--c-dir)"></span>연출 요소</div><div class="a-val">'내쫓기듯 노래하는' 성악가 코믹 프레임 · 정조 재등장 <b>눈탱이 밤탱이 분장</b>(운 얼굴) · 추숭(사도세자→장조) 해설 토크</div></div>
+    <div class="a-row"><div class="a-key"><span class="dot" style="background:var(--c-song)"></span>곡</div><div class="a-val">미정 3곡 — ⚠슬롯 압축 후보 구간 (곡목표 12곡 배정 시 조정)</div></div>
+  </div>
+  <div class="klingbox">
+    <div class="kb-head">🎬 Kling 프롬프트 — 재등장 + 왕좌 배경 루프</div>
+    <div class="kp-item">
+      <div class="kp-meta"><span class="kp-tag i2v">I2V</span><span class="kp-tag oneshot">1회 · 5s</span><b>D1 · 문 열고 재등장 → 화면 밖 워크아웃 (캐릭터)</b></div><div class="kp-imgs"><figure><a href="Untitled(33).png" target="_blank" rel="noopener"><img src="thumbs/Untitled(33).jpg" alt="재등장 ① — 문가 정리" loading="lazy"></a><figcaption>재등장 ① — 문가 정리</figcaption></figure><figure><a href="Untitled(32).png" target="_blank" rel="noopener"><img src="thumbs/Untitled(32).jpg" alt="재등장 ② — 눈가 수습" loading="lazy"></a><figcaption>재등장 ② — 눈가 수습</figcaption></figure><figure><a href="Untitled(34).png" target="_blank" rel="noopener"><img src="thumbs/Untitled(34).jpg" alt="재등장 ③ — 문 열고 정면" loading="lazy"></a><figcaption>재등장 ③ — 문 열고 정면</figcaption></figure><figure><a href="Untitled(35).png" target="_blank" rel="noopener"><img src="thumbs/Untitled(35).jpg" alt="재등장 ④ — 수염 정돈 클로즈" loading="lazy"></a><figcaption>재등장 ④ — 수염 정돈 클로즈</figcaption></figure><figure><a href="Untitled(30).png" target="_blank" rel="noopener"><img src="thumbs/Untitled(30).jpg" alt="재등장 ⑤ — 정면 워크아웃" loading="lazy"></a><figcaption>재등장 ⑤ — 정면 워크아웃</figcaption></figure></div>
+      <div class="kp-pre"><button class="kp-copy" onclick="copyKP(this)">복사</button><span>The latticed wooden door of a Korean pavilion room opens; a stylized low-poly 3D animated King Jeongjo of Joseon — crimson-red silk royal robe (gonryongpo) with golden circular dragon emblems on the chest and shoulders, an ornate jade-and-gold royal belt, a black silk royal cap (ikseongwan) with two rounded upright wings, neatly groomed black beard and mustache, and a dignified warm stylized face — steps out, exhales, composes himself and straightens his robe, then walks straight toward the camera with steady dignified steps until he passes out of the frame. Traditional Korean palace pavilion. Camera: static frontal shot at chest height. Clean stylized 3D animation, cinematic game-cutscene look, soft warm lighting, stable consistent character design.</span></div>
+      <div class="kp-note">프레임 아웃 = 눈 분장 배우 등장 큐. 캐릭터 얼굴은 정상 유지(분장은 배우만).</div>
+    </div>
+    <div class="kp-item">
+      <div class="kp-meta"><span class="kp-tag t2v">T2V</span><span class="kp-tag loop">루프 · 5s</span><b>F3 · 유여택 왕좌 앰비언트</b></div>
+      <div class="kp-imgs"><figure><a href="유여택 왕좌 (2).png" target="_blank" rel="noopener"><img src="thumbs/유여택 왕좌 (2).jpg" alt="유여택 왕좌 (2) — 저조도 앰비언트" loading="lazy"></a><figcaption>유여택 왕좌 (2) — 저조도 앰비언트</figcaption></figure><figure><a href="유여택 왕좌 (3).png" target="_blank" rel="noopener"><img src="thumbs/유여택 왕좌 (3).jpg" alt="유여택 왕좌 (3) — 월광 스포트 구도" loading="lazy"></a><figcaption>유여택 왕좌 (3) — 월광 스포트 구도</figcaption></figure></div>
+      <div class="kp-pre"><button class="kp-copy" onclick="copyKP(this)">복사</button><span>Ambient background loop — dim royal pavilion interior with an ornate throne and a folding screen painted with the sun, moon and five peaks, candle flames gently flickering and dust motes drifting in a shaft of soft light in slow continuous cyclic motion. Camera fully locked, no camera movement. Compose so the first and last frames match, so the 5-second clip can be repeated back-to-back as a seamless loop. No people.</span></div>
+      <div class="kp-note">M10(대기곡)도 이 클립 재사용. 정지 이미지 대체 가능.</div>
+    </div>
+  </div>
+  <div class="script"><div class="cap">대본 원문</div>
+    <p class="mnote">M06 / M07 / M08</p>
+    <p class="dir">화면 속 정조 문을 열고 다시 등장한다. 뚜벅뚜벅 걸어 나와 스크린 밖으로 나가고, 정조 배우, 다시 등장한다. 눈탱이 밤탱이가 됐다.</p>
+    <p class="line"><b>정조</b>: 아, 미안하오, 백성들. 아바마마 얘기만 나오면 가슴이 미어져서 그만… 과인이 선위도 못하고 세상을 떠났지만, 다 계획이 있었단 말이오. 한 치 부끄럼 없이 살았으나 한 가지 아쉬운 게 있다면 아바마마의 추숭을 하지 못한 것이오. 우리 현대 백성들에게 어려운 말일 수 있으니 설명해주겠소. 추숭이란 살아서 왕위에 오르지 못하고 세상을 떠난 사람들에게 칭호를 올리는 것이오. 장조라는 호로 추숭하고 싶었으나… 그러지 못했지. 자식 된 도리를 하지 못함에 있어 어찌 내 맘이 편하겠소. 물론 우리 선고께서 상도에 어긋난 처사들을 하셨으나, 그렇게 가시는 걸 봤던 과인의 마음은 어찌하겠소. 백성들이 헤아려주시오. 또 과인의 말이 너무 길어지고, 좋은 날 우울한 얘기를 하니 미안함이 커지고 있소. 용서를 바라는 마음에 한 곡 올리겠소. 이보게들, 나와 보시게.</p>
+  </div>
+</div>
+
+<!-- ===== M09 ===== -->
+<div class="scene">
+  <div class="s-head"><span class="no">M09</span><span class="t">XR 정조 마에스트로 (다소 슬픈 내용의 노래)</span><span class="fixinfo">곡목표 후보: Nessun dorma 등</span></div>
+  <div class="anno">
+    <div class="a-row"><div class="a-key"><span class="dot" style="background:var(--c-dir)"></span>연출 요소</div><div class="a-val"><b>XR마에스트로 실시간 ③</b> — 사도세자 추모 정서의 정점, 슬픈 곡을 정조가 직접 지휘 · 곡 후 정조 오열 지속("꺼흐흑") → 한 곡 더 듣고 오라는 코믹 브릿지</div></div>
+    <div class="a-row"><div class="a-key"><span class="dot" style="background:var(--c-song)"></span>곡</div><div class="a-val">미정 — "다소 슬픈 내용의 노래"
+      <span class="music"><button class="play" onclick="playYT(this,'8jRiitBGt7s')">▶ Nessun dorma 반주</button></span></div></div>
+  </div>
+  <div class="player"></div>
+  <div class="script"><div class="cap">대본 원문</div>
+    <p class="dir">성악가들, 등장한다.</p>
+    <p class="mnote">M09 XR 정조 마에스트로 (다소 슬픈 내용의 노래)</p>
+    <p class="line"><b>정조</b>: 꺼흐흑. 백성들, 잠깐만 기다리시오. 이왕 기다리시는 김에 곡 한 곡 듣고 계시오.</p>
+    <p class="dir">정조, 퇴장한다.</p>
+  </div>
+</div>
+
+<!-- ===== M10 ===== -->
+<div class="scene">
+  <div class="s-head"><span class="no">M10</span><span class="t">(곡 미정) 대기곡 — 감정 수습</span></div>
+  <div class="anno">
+    <div class="a-row"><div class="a-key"><span class="dot" style="background:var(--c-bg)"></span>AI배경</div><div class="a-val">유여택 계열 배경 유지 <span class="lv low">하</span></div></div>
+    <div class="a-row"><div class="a-key"><span class="dot" style="background:var(--c-dir)"></span>연출 요소</div><div class="a-val">정조 재등장 시 <b>눈 분장 정상 복귀</b>(분장 전환 시간 확보용 곡)</div></div>
+  </div>
+  <div class="script"><div class="cap">대본 원문</div>
+    <p class="mnote">M10</p>
+    <p class="dir">성악가들, 퇴장한다. 정조, 다시 등장한다. 눈탱이 밤탱이가 됐던 눈이 다시 정상이 됐다.</p>
+  </div>
+</div>
+
+<!-- ===== M11~M13 ===== -->
+<div class="scene">
+  <div class="s-head"><span class="no">M11~13</span><span class="t">(곡 미정) 성악 연속 + 공치사 ③ 탕평책</span></div>
+  <div class="anno">
+    <div class="a-row"><div class="a-key"><span class="dot" style="background:var(--c-bg)"></span>AI배경</div><div class="a-val">화성 계열 배경 (탕평 = 좌우 수렴·교차 미디어아트 후보) <span class="lv low">하</span></div></div>
+    <div class="a-row"><div class="a-key"><span class="dot" style="background:var(--c-dir)"></span>연출 요소</div><div class="a-val">공치사 ③ 토크: 탕평책 — 현대 사회 편가르기에 대한 메시지("대답!" 호응 유도) · 성악 연속 배치</div></div>
+    <div class="a-row"><div class="a-key"><span class="dot" style="background:var(--c-song)"></span>곡</div><div class="a-val">미정 3곡 — ⚠슬롯 압축 후보 구간. 곡목표 후보: 삶이 그대를 속일지라도·Lippen schweigen 등</div></div>
+  </div>
+  <div class="klingbox">
+    <div class="kb-head">🎬 Kling 프롬프트 — 화성/장안문 배경 루프 (T2V · 저우선)</div>
+    <div class="kp-item">
+      <div class="kp-meta"><span class="kp-tag t2v">T2V</span><span class="kp-tag loop">루프 · 5s</span><b>F4 · 장안문 앰비언트</b></div>
+      <div class="kp-imgs"><figure><a href="장안문_1 (2).png" target="_blank" rel="noopener"><img src="thumbs/장안문_1 (2).jpg" alt="장안문_1 (2) — 옹성 안쪽 · 등불 야경" loading="lazy"></a><figcaption>장안문_1 (2) — 옹성 안쪽 · 등불 야경</figcaption></figure><figure><a href="장안문_1 (3).png" target="_blank" rel="noopener"><img src="thumbs/장안문_1 (3).jpg" alt="장안문_1 (3) — 옹성 진입로 야경" loading="lazy"></a><figcaption>장안문_1 (3) — 옹성 진입로 야경</figcaption></figure></div>
+      <div class="kp-pre"><button class="kp-copy" onclick="copyKP(this)">복사</button><span>Ambient background loop — Janganmun gate of Suwon Hwaseong in the evening, stone arch and dancheong woodwork lit by warm lanterns, subtle cloud drift and gentle flag movement in a slow continuous cyclic rhythm. Camera fully locked, no camera movement. Compose so the first and last frames match, so the 5-second clip can be repeated back-to-back as a seamless loop. Traditional Korean Joseon-dynasty architecture, no people.</span></div>
+      <div class="kp-note">탕평 구간 배경용. 정지 이미지 대체 가능.</div>
+    </div>
+  </div>
+  <div class="script"><div class="cap">대본 원문</div>
+    <p class="line"><b>정조</b>: 다시 과인이 돌아왔소. 과인의 공치사를 함에 있어 잘난 것을 말해야 하는데, 못난 꼴을 보여 백성들에게 면목이 없소. 오늘 과인이 마지막으로 말하고 싶은 것은 탕평책에 대한 것이오. 과인이 생전에 선대왕의 의지를 이어 탕평책을 실시했소. 여기서 탕평책이란 어느 한쪽으로 치우치지 않고 공평하다라는 말이오. 백성들을 바르게 다스리기 위하여 노력했던 결과로 과인의 생전에는 꽤 효과를 본 정책이었소. 내 잘 들어 보니, 요즘 백성들도 옛날과 다르지 않소. 서로 자기 말이 맞다고 주장하고 싸우는 일이 잦은 것 같소. 편가르기를 해서 너는 어떻고 나는 어떻고. 나 때는! 과 다르게 요즘 백성들이 살고 있는 세상은 퍽 복잡한 것 같소. 과인은 선대왕과 선고의 관계에서, 그리고 생전 노론과 소론의 관계에서 큰 깨달음을 얻었소. 백성들이 이미 잘 알고 계시겠지만, 한 쪽으로 치우친 것은 좋지 않소. 결국 탕평해야 한단 말이오. 그 과정에서 합리적이고 이성적인 방법으로 서로를 헤아리며 잘 사시길 바라겠소. 대답! 자, 또 과인의 말이 길어졌소. 흥이 떨어진 듯하니, 오늘 공연의 마무리를 향해 가보도록 합시다.</p>
+    <p class="dir">정조, 퇴장한다. 성악가들, 등장한다.</p>
+    <p class="mnote">M11 / M12 / M13</p>
+  </div>
+</div>
+
+<!-- ===== M14 ===== -->
+<div class="scene">
+  <div class="s-head"><span class="no">M14</span><span class="t">Finale XR 정조 마에스트로</span><span class="fixinfo">곡목표 유력: 앵콜 Make Our Garden Grow (⚠허가 필수)</span></div>
+  <div class="anno">
+    <div class="a-row"><div class="a-key"><span class="dot" style="background:var(--c-dir)"></span>연출 요소</div><div class="a-val"><b>XR마에스트로 실시간 ④</b> — 피날레 정조 지휘 · 마무리 인사(보쎄스·수원 시민 감사, 종이 소품 개그)</div></div>
+    <div class="a-row"><div class="a-key"><span class="dot" style="background:var(--c-video)"></span>AI영상</div><div class="a-val"><b>수원화성 클로즈아웃</b> — 디자인 예시: "장안문 안쪽에서 하거나 장안문이 보이는 배경". 화성 전경 줌아웃 엔딩 <span class="lv mid">중</span></div></div>
+    <div class="a-row"><div class="a-key"><span class="dot" style="background:var(--c-song)"></span>곡</div><div class="a-val">유력: Make Our Garden Grow — <span class="warnflag">번스타인 저작권 보호 중, 미디어아트 착수 전 사용 허가 선행</span>
+      <span class="music"><button class="play alt" onclick="playYT(this,'-DROkQJc_F0')">▶ 참고</button></span></div></div>
+  </div>
+  <div class="player"></div>
+  <div class="klingbox">
+    <div class="kb-head">🎬 Kling 프롬프트 — 피날레 클로즈아웃</div>
+    <div class="kp-item">
+      <div class="kp-meta"><span class="kp-tag t2v">T2V</span><span class="kp-tag oneshot">1회 · 5s</span><b>E1 · 수원화성 클로즈아웃 엔딩</b></div>
+      <div class="kp-imgs"><figure><a href="Untitled(36).png" target="_blank" rel="noopener"><img src="thumbs/Untitled(36).jpg" alt="엔딩 야경 ① — 성벽 너머 시가지 (채색화 스타일)" loading="lazy"></a><figcaption>엔딩 야경 ① — 성벽 너머 시가지 (채색화 스타일)</figcaption></figure><figure><a href="Untitled(37).png" target="_blank" rel="noopener"><img src="thumbs/Untitled(37).jpg" alt="엔딩 야경 ② — 처마 부감 (채색화 스타일)" loading="lazy"></a><figcaption>엔딩 야경 ② — 처마 부감 (채색화 스타일)</figcaption></figure><figure><a href="Untitled(38).png" target="_blank" rel="noopener"><img src="thumbs/Untitled(38).jpg" alt="엔딩 야경 ③ — 누각 프레임 (채색화 스타일)" loading="lazy"></a><figcaption>엔딩 야경 ③ — 누각 프레임 (채색화 스타일)</figcaption></figure></div>
+      <div class="kp-pre"><button class="kp-copy" onclick="copyKP(this)">복사</button><span>Slow aerial pull-back beginning close to Janganmun gate of Suwon Hwaseong at dusk, rising and receding to reveal the long fortress wall winding over hills, pavilions and the surrounding old city glowing with warm festive light, soft clouds drifting in an orange-purple sky. Camera: one continuous backward crane pull-out, gentle and celebratory, no cuts. Clean stylized 3D animation matching a low-poly game-art world, traditional Korean Joseon-dynasty architecture with dancheong painted woodwork, no people.</span></div>
+      <div class="kp-note">대본 "수원화성의 모습을 클로즈아웃하며 끝" + 디자인 예시 "장안문이 보이는 배경" 반영. M14 XR 실시간 지휘는 Unity 배경.</div>
+    </div>
+  </div>
+  <div class="script"><div class="cap">대본 원문</div>
+    <p class="dir">정조, 등장한다.</p>
+    <p class="line"><b>정조</b>: 백성들. 어떻소, 오늘 잘 즐기셨소? 과인에 대해서 다시 돌아보는 계기도 됐길 바라오. 오늘 과인이 공치사를 한 까닭은 요즘 백성들이 역사에 대해 관심이 적어지는 것 같아, 자리를 한 번 만들어 봤소. 이제 진짜 마지막 곡을 올리고 마치려 하오. 오늘 이 자리를 만들어 준… (종이 꺼낸다) 보…쎄…스…와 수원시의 백성 여러분께 감사의 말씀 드리오.</p>
+    <p class="mnote">M14 Finale XR 정조 마에스트로</p>
+    <p class="dir">수원화성의 모습을 클로즈아웃하며</p>
+    <p class="dir">끝.</p>
+  </div>
+</div>
+
+<footer>
+  원문 출처: 「수원 공연 대본 초안.docx」(08_제작자료) — 전량 수록(축약 없음) · 곡 정보·음원 링크: 「VOCES_연주곡목.docx」(7/11 링크본) · 비주얼 디렉션: 「수원_디자인_예시.docx」(7/11) · Kling 영상 프롬프트: 2026-07-14 각 장면 박스에 삽입(정조 로우폴리 3D 렌더 레퍼런스 기반) · Kling 생성 이미지 42컷(스토리보드+루프 전체): 2026-07-14 씬별 삽입 · 이미지 클릭 = 원본 PNG 열기(같은 폴더) · 관련: 고양 대본 분석(goyang-script) · 「고양수원_김창영_연출의도_인포그래픽.html」
+</footer>
+
+</div>
+
+<script>
+let openPlayer = null;
+function playYT(btn, id){
+  const host = btn.closest('.scene') || btn.closest('.songlist');
+  const box = host.querySelector('.player');
+  if(openPlayer && openPlayer !== box){ openPlayer.innerHTML=''; openPlayer.classList.remove('open'); }
+  if(box.classList.contains('open') && box.dataset.vid === id){
+    box.innerHTML=''; box.classList.remove('open'); box.dataset.vid=''; openPlayer=null; return;
+  }
+  box.dataset.vid = id;
+  box.innerHTML = '<iframe src="https://www.youtube.com/embed/'+id+'?autoplay=1" title="YouTube player" '
+    + 'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'
+    + '<button class="close" onclick="closePlayer(this)">플레이어 닫기</button>'
+    + ' <a class="close" style="text-decoration:underline;color:var(--muted)" href="https://www.youtube.com/watch?v='+id+'" target="_blank" rel="noopener">YouTube에서 열기</a>';
+  box.classList.add('open');
+  openPlayer = box;
+}
+function closePlayer(el){
+  const box = el.closest('.player');
+  box.innerHTML=''; box.classList.remove('open'); box.dataset.vid=''; openPlayer=null;
+}
+function copyKP(btn){
+  const t = btn.nextElementSibling.textContent.trim();
+  navigator.clipboard.writeText(t).then(function(){
+    btn.textContent = '복사됨!';
+    setTimeout(function(){ btn.textContent = '복사'; }, 1200);
+  });
+}
+</script>
+<script>
+(function(){
+  var T = [2026,9,12]; // 공연일 (KST)
+  var now = new Date();
+  var k = new Date(now.getTime() + (now.getTimezoneOffset() + 540) * 60000); // KST 보정
+  var d = Math.round((Date.UTC(T[0], T[1]-1, T[2]) - Date.UTC(k.getFullYear(), k.getMonth(), k.getDate())) / 86400000);
+  var label = d > 0 ? 'D-' + d : (d === 0 ? 'D-DAY' : '공연 종료');
+  var els = document.querySelectorAll('.js-dday');
+  for (var i = 0; i < els.length; i++) els[i].textContent = label;
+})();
+</script>
+</body>
+</html>
